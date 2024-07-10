@@ -1,0 +1,7 @@
+// const API_BASE_URL = 'https://projectk-75ahfsfrkq-el.a.run.app';
+const API_BASE_URL = 'https://project-k-wy7t2bw33a-el.a.run.app';
+const purchasedUsers = ['+919902260373']
+// const API_BASE_URL = 'http://192.168.31.230:8080';
+// const API_BASE_URL = 'http://192.168.93.44:8080';
+
+export { API_BASE_URL, purchasedUsers };

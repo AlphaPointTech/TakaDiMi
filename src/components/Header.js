@@ -1,0 +1,72 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, Dimensions, Image, TouchableOpacity } from 'react-native';
+import ProfileOptions from './ProfileOptions';
+
+const Header = () => {
+    const [showOptions,setShowOptions]=useState(false)
+    return (
+        <View style={styles.container}>
+            <View style={styles.left}>
+                <Image source={require('../assets/images/TakaDimi1.png')} style={styles.logo} />
+            </View>
+            <View style={styles.right}>
+                <TouchableOpacity>
+                    <Image source={require('../assets/icons/growth-icon.png')} style={styles.growth} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={()=>setShowOptions((prev)=>!prev)}>
+                    <Image source={require('../assets/icons/profile-icon.png')} style={styles.profile} />
+                </TouchableOpacity>
+            </View>
+            {
+                showOptions && <View style={styles.profileOptions}>
+                    <ProfileOptions/>
+                </View>
+            }
+        </View>
+    );
+}
+
+const styles=StyleSheet.create({
+    container:{
+        width:Dimensions.get("window").width,
+        padding:20,
+        flex:1,
+        flexDirection:'row',
+        justifyContent:'space-between',
+        alignItems:'end',
+        position:'relative'
+    },
+    logo:{
+        width: 40,
+        height: 40,
+    },
+    profile:{
+        width:30,
+        height:30
+    },
+    growth:{
+        width:25,
+        height:25
+    }, 
+    left:{
+        flex:1,
+        flexDirection:'row',
+        justifyContent:'flex-start',
+        alignItems:'center',
+    },
+    right:{
+        flex:1,
+        flexDirection:'row',
+        justifyContent:'flex-end',
+        alignItems:'center',
+        gap:30
+    },
+    profileOptions:{
+        position:'absolute',
+        top:70,
+        right:20,
+        zIndex:99,
+    }
+})
+
+export default Header;
