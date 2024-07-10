@@ -1,21 +1,25 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import COLORS from '../constants/colors';
+import { useNavigation } from '@react-navigation/native';
 
 
 const LessonComponent = ({data}) => {
+    const navigation=useNavigation()
     useEffect(()=>{
         console.log(data.lessons[0])
     },[])
+
+    const handleClick=()=>{
+        navigation.navigate("Level",{data:data})
+    }
+
     return (
     <View style={styles.main}>
         <View style={styles.container}>
             <Image source={require("../assets/images/sound-wave.png")} style={styles.image} />
                 <Text style={styles.levelNumber}>{data?.view_number}</Text>    
-            <Text style={styles.levelName}>
-                {data?.levelName}
-            </Text>
-            <TouchableOpacity style={styles.circle}>
+            <TouchableOpacity style={styles.circle} onPress={handleClick}>
                 <Image source={require("../assets/icons/play-icon.png")} style={{width:20,height:20,resizeMode:'contain'}} />
             </TouchableOpacity>
             <Text style={styles.text} >Single Syllable</Text>

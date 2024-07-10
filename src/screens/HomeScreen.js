@@ -23,7 +23,7 @@ const HomeScreen = () => {
   const [viewsData, setViewsData] = useState([]);
 
   useEffect(() => {
-    checkAdminStatus();
+    // checkAdminStatus();
     fetchViewsData();
   }, [isAdmin]);
 
