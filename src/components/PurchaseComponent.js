@@ -56,7 +56,6 @@ const styles=StyleSheet.create({
         paddingHorizontal:10,
     },
     text2:{
-        
         color:COLORS.black,
         fontSize:17,
         fontWeight:'bold',

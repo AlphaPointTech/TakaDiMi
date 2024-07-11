@@ -9,8 +9,9 @@ import HomeScreen from './screens/HomeScreen';
 import OnboardingScreen from './screens/Onboarding/OnboardingScreen';
 import LoginWithOtp from './screens/Login/LoginWithOtp';
 import LoadingScreen from './screens/LoadingScreen';
-import Lesson from './screens/Lesson';
+import Lessons from './screens/Lessons';
 import Purchase from './screens/Purchase';
+import LessonScreen from './screens/LessonScreen';
 const Stack = createStackNavigator();
 
 const Main = () => {
@@ -79,7 +80,8 @@ const Main = () => {
             <Stack.Screen name="Onboarding Screen" component={OnboardingScreen} options={{ headerShown: false }} />
             <Stack.Screen name="LoginWithOtp" component={LoginWithOtp} options={{ headerShown: false }} />
             <Stack.Screen name="All Levels Screen" component={HomeScreen} options={{ headerShown: false }} />
-            <Stack.Screen name="Level" component={Lesson} options={{ headerShown: false }} />
+            <Stack.Screen name="Level" component={Lessons} options={{ headerShown: false }} />
+            <Stack.Screen name="Lesson" component={LessonScreen} options={{ headerShown: false }} />
             <Stack.Screen name="subscriptions" component={Purchase} options={{ headerShown: false }} />
           </Stack.Navigator>
         </NavigationContainer>

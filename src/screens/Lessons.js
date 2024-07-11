@@ -4,7 +4,7 @@ import Header from '../components/Header';
 import CurrentLevel from '../components/CurrentLevel';
 import LevelComponent from '../components/LevelComponent';
 
-const Lesson = ({route}) => {
+const Lessons = ({route}) => {
     const lessons=route.params.data?.lessons
     return (
         <ScrollView style={styles.main}>
@@ -23,4 +23,4 @@ const styles=StyleSheet.create({
     
 })
 
-export default Lesson;
+export default Lessons;

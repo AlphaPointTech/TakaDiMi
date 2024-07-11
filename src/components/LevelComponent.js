@@ -1,11 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet,TouchableOpacity,Image } from 'react-native';
 import COLORS from '../constants/colors';
+import { useNavigation } from '@react-navigation/native';
 
 const LevelComponent = ({item,index}) => {
 
-    const openLesson=()=>{
+    const navigation=useNavigation()
 
+    const openLesson=()=>{
+        navigation.navigate("Lesson",{id:item.id})
     }
 
     const showAlert=()=>{
