@@ -1,14 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet,TouchableOpacity,Image } from 'react-native';
 import COLORS from '../constants/colors';
 import { useNavigation } from '@react-navigation/native';
 
-const LevelComponent = ({item,index}) => {
+const LevelComponent = ({item,index,type,lessons}) => {
 
     const navigation=useNavigation()
-
+    const [done,setDone]=useState(false)
     const openLesson=()=>{
-        navigation.navigate("Lesson",{id:item.id})
+        type=="without"?navigation.navigate("Lesson Without Metronome",{lessons,index}):navigation.navigate("Lesson With Metronome",{lessons,index})
     }
 
     const showAlert=()=>{
@@ -17,7 +17,6 @@ const LevelComponent = ({item,index}) => {
     return (
     <View style={styles.main}>
         <View style={styles.container}>
-        <Image source={require("../assets/images/sound-wave.png")} style={styles.image} />
             <Text style={styles.levelNumber}>{index + 1}</Text>    
             {
                 !item.locked &&
@@ -32,6 +31,7 @@ const LevelComponent = ({item,index}) => {
                 </TouchableOpacity>
             }
             <Text style={styles.text} numberOfLines={1} >{item.Title}</Text>
+            { done && <Image source={require("../assets/icons/complete-icon.png")} style={styles.image} />}
         </View>
     </View>
   );
@@ -63,10 +63,10 @@ const styles=StyleSheet.create({
     },
     image:{
         position:'absolute',
-        top:10,
-        right:0,
-        width:150,
-        height:120,
+        // top:10,
+        right:30,
+        width:40,
+        height:40,
     },
     circle:{
         display:'flex',

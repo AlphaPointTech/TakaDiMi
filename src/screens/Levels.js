@@ -1,18 +1,19 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import Header from '../components/Header';
-import CurrentLevel from '../components/CurrentLevel';
+import CurrentLesson from '../components/CurrentLesson';
 import LevelComponent from '../components/LevelComponent';
 
-const Lessons = ({route}) => {
+const Levels = ({route}) => {
     const lessons=route.params.data?.lessons
+    const type=route.params.type
     return (
         <ScrollView style={styles.main}>
             <Header/>
-            <CurrentLevel/>
+            <CurrentLesson/>
             {
                 lessons.map((level,index)=>(
-                    <LevelComponent key={index} item={level} index={index} />
+                    <LevelComponent key={index} item={level} index={index} type={type} lessons={lessons} />
                 ))
             }
         </ScrollView>
@@ -23,4 +24,4 @@ const styles=StyleSheet.create({
     
 })
 
-export default Lessons;
+export default Levels;

@@ -1,33 +1,41 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import COLORS from '../constants/colors';
 import { useNavigation } from '@react-navigation/native';
+import { AnimatedCircularProgress } from 'react-native-circular-progress';
 
 
-const LessonComponent = ({data}) => {
+const LessonComponent = ({data,type}) => {
     const navigation=useNavigation()
+    const [progress,setProgress]=useState(40)
     useEffect(()=>{
         console.log(data.lessons[0])
     },[])
 
     const handleClick=()=>{
-        navigation.navigate("Level",{data:data})
+        navigation.navigate("Level",{data:data,type})
     }
 
     return (
     <View style={styles.main}>
         <View style={styles.container}>
-            <Image source={require("../assets/images/sound-wave.png")} style={styles.image} />
                 <Text style={styles.levelNumber}>{data?.view_number}</Text>    
             <TouchableOpacity style={styles.circle} onPress={handleClick}>
                 <Image source={require("../assets/icons/play-icon.png")} style={{width:20,height:20,resizeMode:'contain'}} />
             </TouchableOpacity>
             <Text style={styles.text} >Single Syllable</Text>
-            {
-                data?.locked && <View style={styles.lockedBox}>
-                    <Image source={require("../assets/icons/locked.png")} style={styles.lock} />
-                </View>
+            <AnimatedCircularProgress
+                size={60}
+                width={7}
+                fill={progress}
+                tintColor={COLORS.secondary}
+                backgroundColor="#00e0ff" 
+            >{
+                (fill)=>(
+                    <Text style={styles.progressText} >{progress} %</Text>
+                )
             }
+            </AnimatedCircularProgress>
         </View>
     </View>
   );
@@ -49,9 +57,8 @@ const styles=StyleSheet.create({
         padding:25,
         overflow:'hidden',
         flex:1,
-        gap:10,
         flexDirection:'row',
-        justifyContent:'start',
+        justifyContent:'space-around',
         alignItems:'center',
     },
     image:{
@@ -101,6 +108,10 @@ const styles=StyleSheet.create({
         fontSize:20,
         color:COLORS.white,
         fontWeight:'bold',
+    },
+    progressText:{
+        color:COLORS.secondary,
+        fontSize:14
     }
 })  
 

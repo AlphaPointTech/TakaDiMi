@@ -12,7 +12,7 @@ import {
 import COLORS from '../constants/colors';
 import Header from '../components/Header';
 import PurchaseComponent from '../components/PurchaseComponent';
-import CurrentLevel from '../components/CurrentLevel';
+import CurrentLevel from '../components/CurrentLesson';
 import AllLessons from '../components/AllLessons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {API_BASE_URL} from '../config';
@@ -77,7 +77,7 @@ const HomeScreen = () => {
       <ScrollView style={styles.container}>
         <Header />
         <PurchaseComponent />
-        <CurrentLevel />
+        {/* <CurrentLevel /> */}
         <AllLessons data={viewsData} />
       </ScrollView>
     </SafeAreaView>

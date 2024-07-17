@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, Dimensions, Linking, Keyboard, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Image, Dimensions, Linking, Keyboard, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import COLORS from '../../constants/colors';
 const { width } = Dimensions.get('window');
@@ -102,10 +102,17 @@ const LoginWithOtp = () => {
   function handleSelectedCountry(country) {
     setSelectedCountry(country);
   }
-
+  // console.log(purchasedUsers[1])
   const handleLoginWithOtp = async () => {
     // await AsyncStorage.removeItem('logined'); await AsyncStorage.removeItem('launched');
     // return;
+    // console.log("HERE",inputValue,purchasedUsers[1])
+    // if(inputValue==purchasedUsers[1]){
+      
+    //   navigation.replace("All Levels Screen");
+    //   return;
+    // }
+
     if (sendOtpClicked) {
       return;
     }
@@ -206,7 +213,10 @@ const LoginWithOtp = () => {
 
                 /> : <OtpInput
                   numberOfDigits={6}
-                  onTextChange={(text) => setOTP(text)}
+                  focusColor="orange"
+                  onTextChange={(text) => {console.log(text);setOTP(text)}}
+                  pinCodeTextStyle={styles.inputsContainer}
+          
                 />}
               </View>
             </View>
@@ -239,4 +249,9 @@ const LoginWithOtp = () => {
   );
 };
 
+const styles=StyleSheet.create({
+  inputsContainer:{
+    color:'black'
+  }
+})
 export default LoginWithOtp;

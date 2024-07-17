@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { withIAPContext } from "react-native-iap";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from './config';
-
+import { RecordProvider } from './Context/RecordContext';
 import HomeScreen from './screens/HomeScreen';
 import OnboardingScreen from './screens/Onboarding/OnboardingScreen';
 import LoginWithOtp from './screens/Login/LoginWithOtp';
 import LoadingScreen from './screens/LoadingScreen';
-import Lessons from './screens/Lessons';
+import Levels from './screens/Levels';
 import Purchase from './screens/Purchase';
-import LessonScreen from './screens/LessonScreen';
+import LessonWithoutMetronome from './screens/LessonWithoutMetronome';
+import LessonWithMetronome from './screens/LessonWithMetronome';
+import FeedbackScreen from './screens/feedbackScreen';
 const Stack = createStackNavigator();
 
 const Main = () => {
@@ -73,20 +74,21 @@ const Main = () => {
   }
 
   return (
-    // <RecordProvider>
-    //   <MetronomeProvider>
+      <RecordProvider>
         <NavigationContainer>
           <Stack.Navigator initialRouteName={initialRouteName}>
             <Stack.Screen name="Onboarding Screen" component={OnboardingScreen} options={{ headerShown: false }} />
             <Stack.Screen name="LoginWithOtp" component={LoginWithOtp} options={{ headerShown: false }} />
             <Stack.Screen name="All Levels Screen" component={HomeScreen} options={{ headerShown: false }} />
-            <Stack.Screen name="Level" component={Lessons} options={{ headerShown: false }} />
-            <Stack.Screen name="Lesson" component={LessonScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Level" component={Levels} options={{ headerShown: false }} />
+            <Stack.Screen name="Lesson Without Metronome" component={LessonWithoutMetronome} options={{ headerShown: false }} />
+            <Stack.Screen name="FeedbackScreen" component={FeedbackScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Lesson With Metronome" component={LessonWithMetronome} options={{ headerShown: false }} />
+
             <Stack.Screen name="subscriptions" component={Purchase} options={{ headerShown: false }} />
           </Stack.Navigator>
         </NavigationContainer>
-    //   </MetronomeProvider>
-    // </RecordProvider>
+      </RecordProvider>
   );
 };
 

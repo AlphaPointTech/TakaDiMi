@@ -8,7 +8,7 @@ const AllLessons = ({data}) => {
     <View style={styles.container}>
         <Text style={styles.heading}>All levels</Text>
         {data.map((level,index)=>(
-            <LessonComponent key={index} data={level}/>
+            <LessonComponent key={index} data={level} type={index==0?"without":"with"}/>
         ))}
     </View>
 );
