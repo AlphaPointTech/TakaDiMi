@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View, Platform, TouchableOpacity, SafeAre
 import { PurchaseError, requestSubscription, useIAP, validateReceiptIos, validateReceiptAndroid } from 'react-native-iap';
 import { APP_STORE_SECRET, GOOGLE_PLAY_PUBLIC_KEY } from '@env';
 import COLORS from '../constants/colors';
-import { withIAPContext } from "react-native-iap";
+
 const { width } = Dimensions.get('window');
 const isIos = Platform.OS === 'ios';
 const isAndroid = Platform.OS === 'android';
@@ -297,4 +297,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default withIAPContext(Purchase);
+export default Purchase;

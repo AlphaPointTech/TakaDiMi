@@ -20,7 +20,7 @@ export function RecordProvider({ children }) {
 			bitsPerSample: 16,
 			wavFile: 'test.wav'
 		};
-			
+
 		AudioRecord.init(options);
 
 		AudioRecord.on('data', data => {

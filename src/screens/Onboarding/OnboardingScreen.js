@@ -231,6 +231,7 @@ const styles = StyleSheet.create({
     height: height * 0.1,
     justifyContent: 'space-between',
     paddingHorizontal: 20,
+    marginBottom:13
   },
   buttonContainer: {
     // marginTop: 10,

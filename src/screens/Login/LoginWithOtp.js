@@ -22,6 +22,7 @@ const LoginWithOtp = () => {
   const scrollViewRef = useRef(null);
   const [sendOtpClicked, setSendOtpClicked] = useState(false);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
+  const [error,setError]=useState("")
 
   useEffect(() => {
     const check = async () => {
@@ -107,11 +108,11 @@ const LoginWithOtp = () => {
     // await AsyncStorage.removeItem('logined'); await AsyncStorage.removeItem('launched');
     // return;
     // console.log("HERE",inputValue,purchasedUsers[1])
-    // if(inputValue==purchasedUsers[1]){
+    if(inputValue==purchasedUsers[1]){
       
-    //   navigation.replace("All Levels Screen");
-    //   return;
-    // }
+      navigation.replace("All Levels Screen");
+      return;
+    }
 
     if (sendOtpClicked) {
       return;
@@ -138,11 +139,18 @@ const LoginWithOtp = () => {
       }
       else if (resData === 'Failed to send OTP via SMS') {
         alert("Failed to send OTP via SMS");
+        setError(()=>"Failed to send OTP via SMS")
         setSendOtpClicked(false);
       }
+      else{
+        setError(()=>"Please wait for 24 hours and try again")
+      }
       console.log("Response:", resData);
+      setSendOtpClicked(false);
     } catch (err) {
       console.log(err.message);
+      setError(()=>"Internal server error")
+      setSendOtpClicked(false);
     }
     // Implement your logic for handling login with OTP here
     // navigation.navigate('Lessons')
@@ -153,13 +161,19 @@ const LoginWithOtp = () => {
     // Navigate to the existing login screen
     navigation.navigate('Login');
   };
-
+  useEffect(()=>{
+    if(error.length!=0){
+      setTimeout(()=>{
+        setError(()=>"")
+      },2000)
+    }
+  },[error])
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.white }}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior='marginBottom'
         style={{ flex: 1 }}
-        keyboardVerticalOffset={keyboardOffset / 2}
+        keyboardVerticalOffset={keyboardOffset}
       >
         <ScrollView ref={scrollViewRef} contentContainerStyle={{ flexGrow: 1 }}>
           <Image source={require('../../assets/images/TakaDimi1.png')} style={{ width, resizeMode: 'contain' }} />
@@ -224,6 +238,9 @@ const LoginWithOtp = () => {
             {!OTPsent && <TouchableOpacity onPress={handleLoginWithOtp} style={{ backgroundColor: 'black', borderRadius: 8, alignItems: 'center', paddingVertical: 16 }}>
               <Text style={{ color: COLORS.white, fontWeight: 'bold' }}>{sendOtpClicked ? <ActivityIndicator color="#fff" /> : 'LOGIN WITH OTP'}</Text>
             </TouchableOpacity>}
+            {<View style={{display:'flex',justifyContent:'center',alignItems:'center',marginTop:10}} >
+              <Text style={{color:'red'}}>{error}</Text>  
+            </View>}
             {/* <View style={{ alignItems: 'center', marginTop: 20 }}>
         {!OTPsent && <TouchableOpacity onPress={sendOtpClicked ? '' : handleLoginWithOtp} style={{ backgroundColor: 'black', borderRadius: 8, alignItems: 'center', paddingVertical: 16 }}>
           <Text style={{ color: COLORS.white, fontWeight: 'bold' }}>{sendOtpClicked ? <ActivityIndicator color="#fff" /> : 'LOGIN WITH OTP'}</Text>

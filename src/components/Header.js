@@ -10,9 +10,9 @@ const Header = () => {
                 <Image source={require('../assets/images/TakaDimi1.png')} style={styles.logo} />
             </View>
             <View style={styles.right}>
-                <TouchableOpacity>
+                {/* <TouchableOpacity>
                     <Image source={require('../assets/icons/growth-icon.png')} style={styles.growth} />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
                 <TouchableOpacity onPress={()=>setShowOptions((prev)=>!prev)}>
                     <Image source={require('../assets/icons/profile-icon.png')} style={styles.profile} />
                 </TouchableOpacity>
@@ -34,7 +34,7 @@ const styles=StyleSheet.create({
         flexDirection:'row',
         justifyContent:'space-between',
         alignItems:'end',
-        position:'relative'
+        position:'relative',
     },
     logo:{
         width: 40,

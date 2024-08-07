@@ -74,13 +74,13 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.shaalecli"
+    namespace "com.takadimi"
     defaultConfig {
-        applicationId "com.shaalecli"
+        applicationId "com.takadimi"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20
-        versionName "1.1.9"
+        versionCode 5
+        versionName "1.0.4"
         missingDimensionStrategy "store", "play"
     }
     signingConfigs {

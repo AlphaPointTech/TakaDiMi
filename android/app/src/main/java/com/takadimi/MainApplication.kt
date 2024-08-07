@@ -1,4 +1,4 @@
-package com.shaalecli
+package com.takadimi
 
 import android.app.Application
 import com.facebook.react.PackageList
