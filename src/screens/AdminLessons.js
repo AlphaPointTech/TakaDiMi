@@ -145,6 +145,7 @@ const AllLessonsScreen = ({ navigation }) => {
 
 	// Function to handle the delete view
 	const handleDeleteView = async () => {
+		console.log(selectedView.id)
 		try {
 			const response = await fetch(`${API_BASE_URL}/delete_view`, {
 				method: 'DELETE',
@@ -155,12 +156,15 @@ const AllLessonsScreen = ({ navigation }) => {
 					id: selectedView.id, // Assuming id is the unique identifier for the view
 				}),
 			});
-			if (response.status === 201) {
+			if (response.status === 200) {
 				fetchViewsData();  // Fetch the updated data after deleting the view
 				toggleModal();  // Close the modal after deleting the view
 				setSelectedView(null);  // Reset the selected view
 			} else {
-				console.error('Error deleting view:', response.status);
+				console.error('Error deleting view:', response);
+				fetchViewsData();  // Fetch the updated data after deleting the view
+				toggleModal();  // Close the modal after deleting the view
+				setSelectedView(null);  // Reset the selected view
 			}
 		} catch (error) {
 			console.error('Delete View Error:', error);
@@ -190,12 +194,9 @@ const AllLessonsScreen = ({ navigation }) => {
 	};
 
 	// Function to render the lesson card (new_one)
-	const renderItem = ({ item, onDragStart, onDragEnd, isActive,index }) => (
+	const renderItemForDrag = ({ item, onDragStart, onDragEnd, isActive,index }) => (
 		<TouchableOpacity
 			key={item.id}
-		// key={item.view_id}
-		// onPressIn={onDragStart}
-		// onPressOut={onDragEnd}
 		>
 			<View style={styles.lessonCardContainer}>
 				<Card onPress={() => {navigateToLessonDetails(item.lesson_id, item.view_id,index)}}>
@@ -221,6 +222,29 @@ const AllLessonsScreen = ({ navigation }) => {
 			</View>
 		</TouchableOpacity>
 	);
+	const renderItem = (item) => {
+		return (
+			<View style={styles.lessonCardContainer} key={item.id}>
+				<Card onPress={() => {navigateToLessonDetails(item.lesson_id, item.view_id)}}>
+					<View style={styles.cardContent}>
+						{/* Title and Subtitle */}
+						<View style={styles.textContainer}>
+							<Text style={styles.lessonCardTitle}>{item.lesson_title}</Text>
+							<Text style={styles.lessonCardSubtitle}>{item.lesson_subtitle}</Text>
+						</View>
+						{/* Options Icon */}
+						{/* {renderOptionsIcon(item)} */}
+						{/* Drag Icon */}
+						<TouchableOpacity
+							// style={styles.iconButton}
+							onPress={() => handleOptionsPress(item)}
+						>
+							<Icon name="menu" size={20} color="black" />
+						</TouchableOpacity>
+					</View>
+				</Card>
+			</View>
+	)};
 
 	// Function to handle the reordering of views
 	const onReordered = async (fromIndex, toIndex) => {
@@ -246,7 +270,7 @@ const AllLessonsScreen = ({ navigation }) => {
 	};
 
 	return (
-		<Layout style={styles.container}>
+		<ScrollView style={styles.container}>
 			{isMenuVisible && (
 				<View style={styles.menuContainer}>
 					<TouchableOpacity
@@ -329,12 +353,17 @@ const AllLessonsScreen = ({ navigation }) => {
 			{/* DragList to display the lesson cards and button to add a new view */}
 			<View style={styles.scrollContainer}>
 				<View style={styles.cardContainer}>
-					<DragList
+					{/* <DragList
 						data={viewsData}
 						keyExtractor={keyExtractor}
 						onReordered={onReordered}
 						renderItem={renderItem}
-					/>
+					/> */}
+					{
+						viewsData.map((item=>{
+							return renderItem(item)
+						}))
+					}
 				</View>
 				<Button style={styles.addViewButton} onPress={toggleModal}>Add New Level</Button>
 			</View>
@@ -371,7 +400,7 @@ const AllLessonsScreen = ({ navigation }) => {
 				</View>
 			</Modal>
 
-		</Layout>
+		</ScrollView>
 	);
 };
 

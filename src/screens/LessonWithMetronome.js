@@ -25,22 +25,18 @@ const LessonWithMetronome = () => {
   const socket = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const ref = useRef(null);
+
+
   const navigation = useNavigation();
   const route = useRoute();
   const [wait,setWait]=useState(false);
-  // const id = 'nSUiSXWp61WIX9oLzpXU';
-  // const id = 'hRKSK7my1XdH6GnsbyTo';
   const id = route.params?.id;
   const index=route.params?.index;
-  // console.log("INDEX",index)
-  // // console.log("iddd", id);
-  // const allLessons=route.params?.allLessons
   const [lesson, setLesson] = useState({});
   const [tempo, setTempo] = useState(lesson.Tempo);
   const [clapLesson, setClapLesson] = useState([]);
   const [numberOfParts, setNumberOfParts] = useState(0);
   const running=useRef(false)
-  // const [highlightInterval, setHighlightedInterval] = useState(0);
   const [initialOffset, setInitialOffset] = useState(0);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const cycleCountRef = useRef(0);

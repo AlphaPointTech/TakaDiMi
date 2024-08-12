@@ -6,6 +6,10 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { API_BASE_URL } from '../config';
 import { useNavigation } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
+import DragList, { DragListRenderItemInfo } from 'react-native-draglist';
+import { getLessonType } from '../utils/fetchLesson';
+import { useAllLessons } from '../Context/AllLessonsContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const LessonScreen = ({ route }) => {
 	const navigation = useNavigation();
@@ -22,21 +26,107 @@ const LessonScreen = ({ route }) => {
 	const [LessonSubTitle, setLessonSubTitle] = useState('');
 	const [editModalVisible, setEditModalVisible] = useState(false);
 	const [newTitle, setNewTitle] = useState('');
-
+	const {allLessons,updateLessons,completedUpto,updateSingleArray,singleArray}=useAllLessons();
+	const [data,setData]=useState(null)
+	const keyExtractor = (item) => {
+		// console.log("IMTE",item.id)
+		return item.id;
+	};
 	useFocusEffect(() => {
 		if (Platform.OS === 'android') {
 			StatusBar.setBackgroundColor('#ffffff');
 		}
 		StatusBar.setBarStyle('dark-content');
 	});
+	useEffect(()=>{
+		// console.log(singleArray)
+		if(data && singleArray){
+		  const lessonStates=data.map((view,level)=>({
+			...view,
+			lessons:view.lessons.map((lesson,index)=>({
+			  ...lesson,
+			  locked: (() => {
+				if (lesson.locked != null && lesson.locked == false) return false;
+		  
+				const currIdx = singleArray.findIndex((item) => item.id == lesson.id);
+				
+				if (currIdx == 0 || currIdx == 1) return false;
+		  
+				return singleArray[currIdx - 1].success == 0 || singleArray[currIdx - 2].success == 0;
+			  })()
+			}))
+		  }))
+		  console.log("UPDATING LESSONS")
+		  updateLessons(lessonStates)
+		}
+	  },[data,singleArray])
+	const fetchViewsData = async () => {
+		const phoneNumber = await AsyncStorage.getItem('logined');
+		console.log(phoneNumber)
+		  try {
+			const response =  await fetch(`${API_BASE_URL}/get_user_lessons_list`, {
+			  method: 'POST',
+			  headers: {
+				'Content-Type': 'application/json',
+			  },
+			  body: JSON.stringify({
+				mobile: phoneNumber.slice(-10)
+			  }),
+			})
+			const data=await response.json();
+			let purchased1 = await AsyncStorage.getItem('purchased') === 'true';
+			console.log(purchased1,data)
+			const updatedData = data.map((view,level) => ({
+			  ...view,
+			  lessons: view.lessons.map((lesson, index) => ({
+				...lesson,
+				auth: (purchased1 || true || level==0 || (level==1 && (index==0 || index ==1))) ? true : false ,
+				type:level==0?"without":"with",
+				index:level
+			  }))
+			}));
+			const singleArray=updatedData.map(item => item.lessons).flat();
+			updateSingleArray(singleArray)
+			setData(updatedData)
+		  } catch (error) {
+			console.error("Fetch Error:", error);
+		  }
+		}
+	const onReordered = async (fromIndex, toIndex) => {
+		console.log("ONREORDERED",fromIndex,toIndex,lessons[0].LessonId)
+		try {
+			const response = await fetch(`${API_BASE_URL}/reorder_lessons`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({
+					lessonId:lessons[0].LessonId,
+					from_index_number: fromIndex + 1,
+					make_it_index_number: toIndex + 1,
+				}),
+			});
+			if (response.status === 201) {
+				fetchLessons(); // Fetch the updated data after reordering
+				await fetchViewsData();
+
+			} else {
+				console.error('Error reordering views:', response.status);
+			}
+		} catch (error) {
+			console.error('Reorder Views Error:', error);
+		}
+	};
+
 
 	// Fetch the lessons for the selected lessonId
 	const fetchLessons = async () => {
 		try {
 			const response = await fetch(`${API_BASE_URL}/get_standard_lessons?id=${lessonId}`);
 			const data = await response.json();
-			console.log("data", data);
+			// console.log("data", data);
 			setLessons(data);
+			console.log("DATA . ",data.length)
 		} catch (error) {
 			console.error("Fetch Error:", error);
 		}
@@ -65,18 +155,15 @@ const LessonScreen = ({ route }) => {
 		fetchLessonData();
 	}, []);
 
-	const handleCardPress = (syllable, index) => {
-		console.log(`Card for ${syllable.Title} pressed`);
-		console.log("Sylable",syllable)
-		if (idx==0) {
-			// console.log("SENDING",index,lessons,LessonTitle,LessonSubTitle)
-			navigation.navigate('Learn Screen', { index, lessons, id:syllable.id,play:true,LessonTitle, LessonSubTitle });
-		}
-		else {
-			console.log('Lesson123:', lessons[index])
-			navigation.navigate('Lesson with Metronome', { id: lessons[index].id, allLessons: lessons,play:true,index:idx, LessonTitle, LessonSubTitle })
-			// navigation.navigate('LessonWM', { id: lessons[index].id, lesson: lessons[index], LessonTitle, LessonSubTitle })
-		}
+	const handleCardPress = (syllableId) => {
+		try {
+            getLessonType(syllableId).then((type)=>{
+				console.log(type)
+                type=="without"?(navigation.navigate("Learn Screen",{id:syllableId,play:true})):(navigation.navigate("Lesson with Metronome",{id:syllableId,play:true,index:idx}))
+            })
+        } catch (error) {
+            console.log("ERROR IN OPENING LESSON")
+        }
 	};
 
 	const handleMenuPress = (lesson) => {
@@ -140,26 +227,39 @@ const LessonScreen = ({ route }) => {
 		navigation.navigate('AddLyrics', { lessonId: selectedLesson.id, isStandard: true });
 	};
 
-	const renderSyllableCard = (syllable, index) => {
-		const isLocked = index >= 2; // Lock all lessons except the first two
+	const renderSyllableCard = (info) => {
+		const { item, onDragStart, onDragEnd, isActive } = info;
+		// console.log("item",item)
 		return (
-			<View key={syllable.id} style={styles.syllableCardContainer}>
-				<Card onPress={() => handleCardPress(syllable, index)}>
+			<TouchableOpacity
+				key={item.id}
+				 // Adding styles
+			>
+				<View style={styles.syllableCardContainer}>
+				<Card onPress={() => handleCardPress(item.id)}>
 					<View style={styles.cardContent}>
 						<View style={styles.textContainer}>
-							<Text style={styles.syllableText}>{syllable.Title}</Text>
+							<Text style={styles.syllableText}>{item.Title}</Text>
 						</View>
-						<TouchableOpacity onPress={() => handleMenuPress(syllable)}>
+						<TouchableOpacity 
+						onPress={() => handleMenuPress(item)}
+						onPressIn={onDragStart}
+						onPressOut={onDragEnd}
+						style={[styles.item, isActive && styles.activeItem]}
+						>
 							<Icon name="dots-three-vertical" size={20} color="black" />
+					
 						</TouchableOpacity>
 					</View>
 				</Card>
 			</View>
+			</TouchableOpacity>
+			
 		);
 	};
 
 	return (
-		<SafeAreaView style={{ flex: 1 }}>
+		<ScrollView style={{ flex: 1 }}>
 			{lessons && lessons.length > 0 ? (
 				<Layout style={styles.container}>
 					<View style={styles.header}>
@@ -171,9 +271,16 @@ const LessonScreen = ({ route }) => {
 							<Text style={styles.heading}>{LessonSubTitle}</Text>
 						</View>
 					</View>
-					<ScrollView contentContainerStyle={styles.scrollContainer}>
-						{lessons.map(renderSyllableCard)}
-					</ScrollView>
+					<View contentContainerStyle={styles.scrollContainer}>
+						
+					<DragList
+						data={lessons}
+						keyExtractor={keyExtractor}
+						renderItem={renderSyllableCard}
+						onReordered={onReordered}
+					/>
+						{/* {lessons.map(renderSyllableCard)} */}
+					</View>
 					<TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate("Post Lesson", { lessonId })}><Text style={styles.addButtonText}>Add lesson</Text></TouchableOpacity>
 				</Layout>
 			) : (
@@ -232,7 +339,7 @@ const LessonScreen = ({ route }) => {
 					<Button style={styles.modalButton} onPress={() => setEditModalVisible(false)}>Cancel</Button>
 				</View>
 			</Modal>
-		</SafeAreaView>
+		</ScrollView>
 	);
 };
 
@@ -321,6 +428,7 @@ const styles = StyleSheet.create({
 		fontWeight: 'bold',
 		// textAlign: 'center',
 		color: '#000',
+		color:'black'
 	},
 	backdrop: {
 		backgroundColor: 'rgba(0, 0, 0, 0.5)',

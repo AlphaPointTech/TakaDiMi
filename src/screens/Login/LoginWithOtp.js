@@ -108,11 +108,11 @@ const LoginWithOtp = () => {
     // await AsyncStorage.removeItem('logined'); await AsyncStorage.removeItem('launched');
     // return;
     // console.log("HERE",inputValue,purchasedUsers[1])
-    if(inputValue==purchasedUsers[1]){
+    // if(inputValue==purchasedUsers[1]){
       
-      navigation.replace("All Levels Screen");
-      return;
-    }
+    //   navigation.replace("All Levels Screen");
+    //   return;
+    // }
 
     if (sendOtpClicked) {
       return;

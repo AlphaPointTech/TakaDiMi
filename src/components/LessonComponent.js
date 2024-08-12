@@ -1,16 +1,30 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { View, Text, StyleSheet,TouchableOpacity,Image } from 'react-native';
+import { View, Text, StyleSheet,TouchableOpacity,Image, Alert } from 'react-native';
+import { getLessonType } from '../utils/fetchLesson';
 
 const LessonComponent = ({data}) => {
     const navigation=useNavigation()
-    // console.log(data)
     const openLesson=()=>{
-        data.type=="without"?navigation.navigate("Learn Screen",{id:data.id,play:true}):navigation.navigate("Lesson with Metronome",{id:data.id,play:true,index:data.index})
+        try {
+            getLessonType(data.id).then((type)=>{
+                type=="without"?navigation.navigate("Learn Screen",{id:data.id,play:true}):navigation.navigate("Lesson with Metronome",{id:data.id,play:true,index:data.index})
+            })
+        } catch (error) {
+            console.log("ERROR IN OPENING LESSON")
+        }
     }
 
     const showAlert=()=>{
-        navigation.navigate("Purchase")
+        if(data.auth){
+            Alert.alert(
+                'Not Available', // Title of the alert
+                'Please complete previous level', // Message of the alert
+            )
+        }
+        else{
+            navigation.navigate("Purchase")
+        }
     }
 
     return (
@@ -35,7 +49,7 @@ const LessonComponent = ({data}) => {
         </View>
         <View style={styles.status}>
            {
-               data.success && <Image source={require("../assets/icons/complete-icon.png")} style={{width:20,height:20,resizeMode:'contain'}}/>
+               data.success==1 && <Image source={require("../assets/icons/complete-icon.png")} style={{width:20,height:20,resizeMode:'contain'}}/>
            } 
         </View>
     </View>

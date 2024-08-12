@@ -4,7 +4,7 @@ import COLORS from '../constants/colors';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const ProfileOptions = () => {
+const ProfileOptions = ({isAdmin}) => {
 
     const navigation=useNavigation()
     
@@ -22,9 +22,12 @@ const ProfileOptions = () => {
             {/* <TouchableOpacity style={styles.item}>
                 <Text style={styles.itemText}>Profile</Text>
             </TouchableOpacity> */}
-            <TouchableOpacity style={styles.item} onPress={handleAdmin}>
-                <Text style={styles.itemText}>Admin</Text>
-            </TouchableOpacity>
+            {   isAdmin &&
+                <TouchableOpacity style={styles.item} onPress={handleAdmin}>
+                    <Text style={styles.itemText}>Admin</Text>
+                </TouchableOpacity>
+
+            }
             <TouchableOpacity style={styles.item} onPress={handleLogout}>
                 <Text style={styles.itemText}>Logout</Text>
             </TouchableOpacity>

@@ -4,34 +4,86 @@ import LottieView from 'lottie-react-native'
 import Sound from 'react-native-sound';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAllLessons } from '../Context/AllLessonsContext';
+import { API_BASE_URL } from '../config';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const Feedback = ({route,navigation}) => {
     const {isCorrect,type,id}=route?.params;
     const animation = useRef(null);
     const [sound,setSound]=useState(null);
-    const {allLessons,updateLessons,singleArray,startCompleted,setStartCompleted,completedUpto,setCompletedUpto} =useAllLessons()
-    useEffect(()=>{ 
-        if(isCorrect){
-            const idx=singleArray.findIndex((item)=>item.id==id);
-            let completedIdx=singleArray.findIndex((item)=>item.id==completedUpto)
-            console.log(completedIdx)
-            if(idx==0){
-                setStartCompleted(true)
-            }
-            completedIdx=Math.max(completedIdx,idx);
-            console.log(completedIdx,"LESSON",singleArray[completedIdx])
-            setCompletedUpto(singleArray[completedIdx].id)
+    const [temp,setTemp]=useState(null);
+    const {allLessons,updateLessons,singleArray,updateSingleArray} =useAllLessons()
+    
+    useEffect(()=>{
+        if(temp){
             const lessonStates=allLessons.map((view,level)=>({
                 ...view,
                 lessons:view.lessons.map((lesson,index)=>({
-                  ...lesson,
-                  locked: lesson.locked==false?false:((singleArray.findIndex((item)=>item.id==lesson.id)<=(completedIdx+1) && (idx==0 ||  startCompleted))?false:true),
-                  success:lesson.success || singleArray.findIndex((item)=>item.id==lesson.id)==idx
+                    ...lesson,
+                    locked: (() => {
+                    if (lesson.locked != null && lesson.locked == false) return false;
+                
+                    const currIdx = temp.findIndex((item) => item.id == lesson.id);
+                    
+                    if (currIdx == 0 || currIdx == 1) return false;
+                
+                    return temp[currIdx - 1].success == 0 || temp[currIdx - 2].success == 0;
+                    })(),
+                    success:(()=>{
+                        if(lesson.success==1)
+                            return 1;
+                        else{
+                            const currIdx = temp.findIndex((item) => item.id == lesson.id);
+                            return singleArray[currIdx].success
+                        }
+                    
+                    })(),
                 }))
-              }))
-            updateLessons(lessonStates)
-        }
-        else{
+                }))
             
+            updateLessons(lessonStates)
+            }
+    },[temp])
+    function findViewIdByLessonId(lessonId) {
+        for (let i = 0; i < allLessons.length; i++) {
+          const view = allLessons[i];
+          for (let j = 0; j < view.lessons.length; j++) {
+            const lesson = view.lessons[j];
+            if (lesson.id === lessonId) {
+              return view.view_id;
+            }
+          }
+        }
+        return null; // return null if lessonId is not found
+      }
+
+    const handleCorrect=async()=>{
+        console.log("RUNNIGN")
+        const lessonsId=findViewIdByLessonId(id);
+       
+        const phoneNumber = await AsyncStorage.getItem('logined');
+        const response = await fetch(`${API_BASE_URL}/update_user_track`,{
+                method: 'POST',
+                headers: {
+                'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                mobile: phoneNumber.slice(-10),
+                lessonDocId:id,
+                lessonId:lessonsId
+                }),
+            })
+        console.log(response,"RES")
+            const idx=singleArray.findIndex((item)=>item.id==id);
+            console.log("COMPLETED LESSONS",singleArray[idx])
+            const tempArray=singleArray.map((item)=>(
+                item.id==id?{ ...item,success:1}:item
+            ));
+            updateSingleArray(tempArray)
+            setTemp(tempArray)
+    }
+    useEffect(()=>{ 
+        if(isCorrect){
+            handleCorrect()
         }
     },[isCorrect])
     useEffect(()=>{

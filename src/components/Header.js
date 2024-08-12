@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Dimensions, Image, TouchableOpacity } from 'react-native';
 import ProfileOptions from './ProfileOptions';
 
-const Header = () => {
+const Header = ({isAdmin}) => {
     const [showOptions,setShowOptions]=useState(false)
     return (
         <View style={styles.container}>
@@ -19,7 +19,7 @@ const Header = () => {
             </View>
             {
                 showOptions && <View style={styles.profileOptions}>
-                    <ProfileOptions/>
+                    <ProfileOptions isAdmin={isAdmin}/>
                 </View>
             }
         </View>

@@ -6,44 +6,50 @@ import { API_BASE_URL } from '../config';
 import LevelComponents from '../components/LevelComponents';
 import LoadingScreen from './LoadingScreen';
 import { useAllLessons } from '../Context/AllLessonsContext';
+import { getLessonType } from '../utils/fetchLesson';
 
 const HomeScreen = () => {
 
     const [viewsData, setViewsData] = useState(null);  // State to store the views data
-    const [isAdmin, setIsAdmin] = useState(false); // State to store if user is admin
-    const {allLessons,updateLessons,startCompleted,setStartCompleted,completedUpto,setCompletedUpto,updateSingleArray,singleArray}=useAllLessons();
+    const [isAdmin, setIsAdmin] = useState(true); // State to store if user is admin
+    const {allLessons,updateLessons,completedUpto,updateSingleArray,singleArray}=useAllLessons();
     const [data,setData]=useState(null)
     const [isOpen, setIsOpen] = useState(null);
     const [loading,setLoading]=useState(true)
     const [progressArray,setProgressArray]=useState([])
+    const [initialData,setInitialData]=useState(null)
 
     useEffect(() => {
-        checkAdminStatus(); // Check if the user is admin
+        // checkAdminStatus(); // Check if the user is admin
         fetchViewsData();  // Fetch the views data when the screen is loaded
     }, [isAdmin]);  // Fetch the views data when the user status changes
 
     useEffect(()=>{
       // console.log(singleArray)
-      if(data && singleArray && completedUpto){
-        const idx=singleArray.findIndex((item)=>item.id==completedUpto)
+      if(data && singleArray){
         const lessonStates=data.map((view,level)=>({
           ...view,
           lessons:view.lessons.map((lesson,index)=>({
             ...lesson,
-            success:(singleArray.findIndex((item)=>item.id==lesson.id)==0)?startCompleted:(singleArray.findIndex((item)=>item.id==lesson.id)<=idx),
-            locked: lesson.locked==false?false:(singleArray.findIndex((item)=>item.id==lesson.id)>idx+1 && startCompleted)
+            locked: (() => {
+              if (lesson.locked != null && lesson.locked == false) return false;
+        
+              const currIdx = singleArray.findIndex((item) => item.id == lesson.id);
+              
+              if (currIdx == 0 || currIdx == 1) return false;
+        
+              return singleArray[currIdx - 1].success == 0 || singleArray[currIdx - 2].success == 0;
+            })()
           }))
         }))
         updateLessons(lessonStates)
       }
-      else{
-        updateLessons(data)
-      }
     },[data,singleArray])
 
     useEffect(()=>{
-      if(allLessons)
-          setViewsData(allLessons)
+      if(allLessons){
+        setViewsData(allLessons)
+      }
     },[allLessons])
     
     useEffect(()=>{
@@ -52,18 +58,25 @@ const HomeScreen = () => {
     },[viewsData])
     
     const fetchViewsData = async () => {
+      const phoneNumber = await AsyncStorage.getItem('logined');
         try {
-          const response = await fetch(`${API_BASE_URL}/get_main_info`);
-          const data = await response.json();
-          // Add 'locked' property to each lesson
+          const response =  await fetch(`${API_BASE_URL}/get_user_lessons_list`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              mobile: phoneNumber.slice(-10)
+            }),
+          })
+          const data=await response.json();
           let purchased1 = await AsyncStorage.getItem('purchased') === 'true';
+          console.log(purchased1,data)
           const updatedData = data.map((view,level) => ({
             ...view,
             lessons: view.lessons.map((lesson, index) => ({
               ...lesson,
-              locked: (isAdmin || (level==0 && (index==0 || index==1))) ? false : true, // Set locked to true for lessons with index >= 2
               auth: (purchased1 || isAdmin || level==0 || (level==1 && (index==0 || index ==1))) ? true : false ,
-              success:false, // Set locked to true for lessons with index >= 2
               type:level==0?"without":"with",
               index:level
             }))
@@ -97,12 +110,15 @@ const HomeScreen = () => {
       };
     useEffect(()=>{
       if(allLessons){
-        console.log("PROGRESS UPDATE")
         let temp=progressArray;
         allLessons.map((level,index)=>{
           const successCount = level.lessons.filter(obj => obj.success).length;
           const totalLength=level.lessons.length;
-          temp[index]=Math.floor(successCount*100/totalLength);
+          const p=Math.floor(successCount*100/totalLength)
+          if(isNaN(p)) 
+            temp[index]=0;
+          else
+            temp[index]=p;
         })
         setProgressArray(temp)
       }
@@ -112,7 +128,7 @@ const HomeScreen = () => {
         loading?<LoadingScreen/>:
             <View style={styles.container}>
                 <View style={styles.header}>
-                    <Header/>
+                    <Header isAdmin={isAdmin}/>
                 </View>
                 <ScrollView>
                     {

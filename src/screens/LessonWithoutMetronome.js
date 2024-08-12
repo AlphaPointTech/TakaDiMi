@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, SafeAreaView, StatusBar, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, SafeAreaView, StatusBar } from 'react-native';
 import { Button, Layout } from '@ui-kitten/components';
 import Sound from 'react-native-sound';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -138,7 +138,7 @@ const LessonWithoutMetronome = ({route,navigation}) => {
         });
         bodyContent.append("mobile", phoneNumber);
         bodyContent.append("syllable", data.Title);
-        console.log(bodyContent)
+        console.log("Body Coontent : ",bodyContent)
         try {
           const res = await fetch(
             `${API_BASE_URL}/single_syllable_predict`,
@@ -160,7 +160,8 @@ const LessonWithoutMetronome = ({route,navigation}) => {
             type:"without"
           });
         } catch (err) {
-          console.log(err.message);
+          console.log(err.message,"ERROR");
+          
         } finally {
           setIsLoading(false); // End loading
         }
