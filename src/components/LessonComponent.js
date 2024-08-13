@@ -1,18 +1,27 @@
 import { useNavigation } from '@react-navigation/native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet,TouchableOpacity,Image, Alert } from 'react-native';
 import { getLessonType } from '../utils/fetchLesson';
+import { checkPermissions } from '../utils/recordingPermission';
 
 const LessonComponent = ({data}) => {
     const navigation=useNavigation()
-    const openLesson=()=>{
-        try {
-            getLessonType(data.id).then((type)=>{
-                type=="without"?navigation.navigate("Learn Screen",{id:data.id,play:true}):navigation.navigate("Lesson with Metronome",{id:data.id,play:true,index:data.index})
-            })
-        } catch (error) {
-            console.log("ERROR IN OPENING LESSON")
+    const [recPermission,setRecPermission]=useState(false);
+    
+    useEffect(()=>{
+        if(recPermission){
+            try {
+                getLessonType(data.id).then((type)=>{
+                    type=="without"?navigation.navigate("Learn Screen",{id:data.id,play:true,save:true}):navigation.navigate("Lesson with Metronome",{id:data.id,play:true,index:data.index,save:true})
+                })
+            } catch (error) {
+                console.log("ERROR IN OPENING LESSON")
+            }
         }
+    },[recPermission])
+    
+    const openLesson=()=>{
+        checkPermissions().then(status=>setRecPermission(status));
     }
 
     const showAlert=()=>{

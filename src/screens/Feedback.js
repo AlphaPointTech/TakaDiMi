@@ -82,7 +82,7 @@ const Feedback = ({route,navigation}) => {
             setTemp(tempArray)
     }
     useEffect(()=>{ 
-        if(isCorrect){
+        if(isCorrect && route.params.save){
             handleCorrect()
         }
     },[isCorrect])
@@ -130,10 +130,10 @@ const Feedback = ({route,navigation}) => {
             }
             else{
                 if(singleArray[idx+1].type=="with"){
-                    navigation.replace("Lesson with Metronome",{id:lesson.id,play:true,index:lesson.index})
+                    navigation.replace("Lesson with Metronome",{id:lesson.id,play:true,index:lesson.index,save:route.params.save})
                 }
                 else{
-                    navigation.replace("Learn Screen",{id:singleArray[idx+1].id,play:true})
+                    navigation.replace("Learn Screen",{id:singleArray[idx+1].id,play:true,save:route.params.save})
                 }
             }
         }
@@ -141,20 +141,20 @@ const Feedback = ({route,navigation}) => {
     const handleTryAgain=()=>{
         const idx=singleArray.findIndex((item)=>item.id==id);
         if(singleArray[idx].type=="with"){
-            navigation.replace("Lesson with Metronome",{id:singleArray[idx].id,play:false,index:singleArray[idx].index})
+            navigation.replace("Lesson with Metronome",{id:singleArray[idx].id,play:false,index:singleArray[idx].index,save:route.params.save})
         }
         else{
-            navigation.replace("Learn Screen",{id:singleArray[idx].id,play:false})
+            navigation.replace("Learn Screen",{id:singleArray[idx].id,play:false,save:route.params.save})
         }
     }
     
     const handleReplay=()=>{
         const idx=singleArray.findIndex((item)=>item.id==id);
         if(singleArray[idx].type=="with"){
-            navigation.replace("Lesson with Metronome",{id:singleArray[idx].id,play:true,index:singleArray[idx].index})
+            navigation.replace("Lesson with Metronome",{id:singleArray[idx].id,play:true,index:singleArray[idx].index,save:route.params.save})
         }
         else{
-            navigation.replace("Learn Screen",{id:singleArray[idx].id,play:true})
+            navigation.replace("Learn Screen",{id:singleArray[idx].id,play:true,save:route.params.save})
         }
     }
 

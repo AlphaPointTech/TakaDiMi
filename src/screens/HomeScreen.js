@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import Header from '../components/Header'
 import AsyncStorage from '@react-native-async-storage/async-storage';;
 import { API_BASE_URL } from '../config';
@@ -11,16 +11,14 @@ import { getLessonType } from '../utils/fetchLesson';
 const HomeScreen = () => {
 
     const [viewsData, setViewsData] = useState(null);  // State to store the views data
-    const [isAdmin, setIsAdmin] = useState(true); // State to store if user is admin
+    const [isAdmin, setIsAdmin] = useState(false); // State to store if user is admin
     const {allLessons,updateLessons,completedUpto,updateSingleArray,singleArray}=useAllLessons();
     const [data,setData]=useState(null)
-    const [isOpen, setIsOpen] = useState(null);
     const [loading,setLoading]=useState(true)
     const [progressArray,setProgressArray]=useState([])
-    const [initialData,setInitialData]=useState(null)
 
     useEffect(() => {
-        // checkAdminStatus(); // Check if the user is admin
+        checkAdminStatus(); // Check if the user is admin
         fetchViewsData();  // Fetch the views data when the screen is loaded
     }, [isAdmin]);  // Fetch the views data when the user status changes
 
@@ -31,7 +29,7 @@ const HomeScreen = () => {
           ...view,
           lessons:view.lessons.map((lesson,index)=>({
             ...lesson,
-            locked: (() => {
+            locked:(() => {
               if (lesson.locked != null && lesson.locked == false) return false;
         
               const currIdx = singleArray.findIndex((item) => item.id == lesson.id);
@@ -87,6 +85,10 @@ const HomeScreen = () => {
           setData(updatedData)
         } catch (error) {
           console.error("Fetch Error:", error);
+          Alert.alert(
+            'Internal Server Error', // Title of the alert
+            'Please open the app again', // Message of the alert
+          )
         }
       }
     
@@ -106,6 +108,10 @@ const HomeScreen = () => {
           setIsAdmin(data.is_admin);  // Set the isAdmin state based on the response
         } catch (error) {
           console.error("Error checking admin status:", error);
+          Alert.alert(
+            'Internal Server Error', // Title of the alert
+            'Please open the app again', // Message of the alert
+          )
         }
       };
     useEffect(()=>{

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, SafeAreaView, StatusBar } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, SafeAreaView, StatusBar, Alert, Linking } from 'react-native';
 import { Button, Layout } from '@ui-kitten/components';
 import Sound from 'react-native-sound';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -8,6 +8,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { API_BASE_URL } from '../config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LoadingScreen from './LoadingScreen';
+import { checkPermissions } from '../utils/recordingPermission';
 
 const LessonWithoutMetronome = ({route,navigation}) => {
     const id=route?.params?.id
@@ -17,7 +18,7 @@ const LessonWithoutMetronome = ({route,navigation}) => {
     const [sound,setSound]=useState(null)
     const [disabled,setDisabled]=useState(false)
     const [paused, setPaused] = useState(true);
-    const [recSound, setRecSound] = useState();
+    const [recPermission, setRecPermission] = useState();
     const [stopped, setStopped] = useState(false);
     const [feedbackSuccess, setFeedbackSuccess] = useState(false);
 
@@ -109,6 +110,21 @@ const LessonWithoutMetronome = ({route,navigation}) => {
         // Start recording for the selected syllable
         console.log(`Recording for ${data.syllableText}`);
         startRecord();
+        // checkPermissions().then((status)=>{
+        //   console.log("STATUS",status);
+        //   if(status==true){
+        //   }
+        //   else{
+        //     Alert.alert(
+        //       'Microphone Permission Required', // Title of the alert
+        //       '', // Message of the alert
+        //       [
+        //         { text: "Open Settings", onPress: () => Linking.openSettings() },
+        //       ]
+        //   )
+        //   }
+        // })
+        
         // setTimeout(handleStopRecording(), 5000);
       };
 
@@ -157,7 +173,8 @@ const LessonWithoutMetronome = ({route,navigation}) => {
             navigation.replace("FeedbackScreen", {
             isCorrect: resData.syllable === data.Title.toUpperCase(),
             id:id,
-            type:"without"
+            type:"without",
+            save:route.params.save
           });
         } catch (err) {
           console.log(err.message,"ERROR");

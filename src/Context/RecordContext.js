@@ -45,19 +45,19 @@ export function RecordProvider({ children }) {
 					}
 				}
 			}
-			// else if (Platform.OS === 'ios') {
-			// 	const result = await check(PERMISSIONS.IOS.MICROPHONE);
-			// 	if (result === RESULTS.GRANTED) {
-			// 		console.log('You can use the mic');
-			// 	} else {
-			// 		const requestResult = await request(PERMISSIONS.IOS.MICROPHONE);
-			// 		if (requestResult === RESULTS.GRANTED) {
-			// 			console.log('You can use the mic');
-			// 		} else {
-			// 			console.log('Permission denied');
-			// 		}
-			// 	}
-			// }
+			else if (Platform.OS === 'ios') {
+				const result = await check(PERMISSIONS.IOS.MICROPHONE);
+				if (result === RESULTS.GRANTED) {
+					console.log('You can use the mic');
+				} else {
+					const requestResult = await request(PERMISSIONS.IOS.MICROPHONE);
+					if (requestResult === RESULTS.GRANTED) {
+						console.log('You can use the mic');
+					} else {
+						console.log('Permission denied');
+					}
+				}
+			}
 		} catch (err) {
 			console.warn(err);
 		}

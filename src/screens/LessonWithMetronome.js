@@ -145,7 +145,8 @@ const LessonWithMetronome = () => {
       navigation.replace("FeedbackScreen", {
         isCorrect: ans,
         id:id,
-        type:"with"
+        type:"with",
+        save:route.params.save
       });
     }
   }
@@ -161,17 +162,14 @@ const LessonWithMetronome = () => {
     console.log("RESPONCE CAME: ",responseCame,correct)
    if(responseCame!=0 && responseCame==labels.length){
       console.log("RESPONSE LENGTH",responseCame)
-    //  feedback();
     }
     else if(lastCame){
      console.log("LAST CAME",responseCame)
-    // feedback();
   }
   },[responseCame,lastCame,correct])
 
   useEffect(() => {
     if (!labels && !segmentPoints) {
-      // // console.log("hiui", labels, segmentPoints);
       return;
     }
 
@@ -604,7 +602,7 @@ const LessonWithMetronome = () => {
             { wait?"Fetching Result..":"TRY"}
           </Button>}
         {
-           !isRecording && <Text style={{color:'black',fontSize:20,marginTop:-15}}>Use headphones for better result</Text>
+          //  !isRecording && <Text style={{color:'black',fontSize:20,marginTop:-15}}>Use headphones for better result</Text>
         }
         </View>
         {/* Render button to toggle full-screen mode */}

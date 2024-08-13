@@ -223,9 +223,10 @@ const AllLessonsScreen = ({ navigation }) => {
 		</TouchableOpacity>
 	);
 	const renderItem = (item) => {
+		console.log("IMTE",item)
 		return (
 			<View style={styles.lessonCardContainer} key={item.id}>
-				<Card onPress={() => {navigateToLessonDetails(item.lesson_id, item.view_id)}}>
+				<Card onPress={() => {navigateToLessonDetails(item.lesson_id, item.view_id,item.view_id-1)}}>
 					<View style={styles.cardContent}>
 						{/* Title and Subtitle */}
 						<View style={styles.textContainer}>

@@ -10,10 +10,12 @@ import DragList, { DragListRenderItemInfo } from 'react-native-draglist';
 import { getLessonType } from '../utils/fetchLesson';
 import { useAllLessons } from '../Context/AllLessonsContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { checkPermissions } from '../utils/recordingPermission';
 
 const LessonScreen = ({ route }) => {
 	const navigation = useNavigation();
 	const idx=route.params?.index
+	console.log("INDEX",route.params.index)
 	const screenWidth = Dimensions.get('window').width;
 	// const lessonDescription = "Learn the basics of Konnakkol syllables in Lesson 1. Explore the fundamental rhythmic elements and build a strong foundation for advanced compositions.";
 	// const syllables = ['Tha', 'Dhi', 'Thom', 'Nam', 'Ka', 'Ki', 'Ku', 'Ta', 'Gi', 'Na', 'Jha', 'Nu', 'Ri', 'Thaam', 'Mi', 'Tha Laangu', 'Dhin', 'Dhim'];
@@ -154,16 +156,22 @@ const LessonScreen = ({ route }) => {
 		fetchLessons();
 		fetchLessonData();
 	}, []);
-
+	// const [recPermission,setRecPermission]=useState(false);
 	const handleCardPress = (syllableId) => {
-		try {
-            getLessonType(syllableId).then((type)=>{
-				console.log(type)
-                type=="without"?(navigation.navigate("Learn Screen",{id:syllableId,play:true})):(navigation.navigate("Lesson with Metronome",{id:syllableId,play:true,index:idx}))
-            })
-        } catch (error) {
-            console.log("ERROR IN OPENING LESSON")
-        }
+		checkPermissions().then((status)=>{
+			if(status==true){
+					try {
+						getLessonType(syllableId).then((type)=>{
+							console.log(type,idx)
+							
+							type=="without"?(navigation.navigate("Learn Screen",{id:syllableId,play:true,save:false})):(navigation.navigate("Lesson with Metronome",{id:syllableId,play:true,index:idx,save:false}))
+						})
+					} catch (error) {
+						console.log("ERROR IN OPENING LESSON")
+					}
+			}
+
+		})
 	};
 
 	const handleMenuPress = (lesson) => {
@@ -257,12 +265,9 @@ const LessonScreen = ({ route }) => {
 			
 		);
 	};
-
-	return (
-		<ScrollView style={{ flex: 1 }}>
-			{lessons && lessons.length > 0 ? (
-				<Layout style={styles.container}>
-					<View style={styles.header}>
+	const HeaderComponent=()=>{
+		return (
+			<View style={styles.header}>
 						<TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
 							<Ionicons name="arrow-back" size={28} color="#000" />
 						</TouchableOpacity>
@@ -270,7 +275,20 @@ const LessonScreen = ({ route }) => {
 							<Text style={[styles.heading, styles.boldText]}>{LessonTitle}</Text>
 							<Text style={styles.heading}>{LessonSubTitle}</Text>
 						</View>
-					</View>
+			</View>
+		)
+	}
+	const FooterComponent=()=>{
+		return (
+			<TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate("Post Lesson", { lessonId })}><Text style={styles.addButtonText}>Add lesson</Text></TouchableOpacity>
+				
+		)
+	}
+	return (
+		<>
+			{lessons && lessons.length > 0 ? (
+				<Layout style={styles.container}>
+					
 					<View contentContainerStyle={styles.scrollContainer}>
 						
 					<DragList
@@ -278,11 +296,12 @@ const LessonScreen = ({ route }) => {
 						keyExtractor={keyExtractor}
 						renderItem={renderSyllableCard}
 						onReordered={onReordered}
+						ListHeaderComponent={HeaderComponent}
+						ListFooterComponent={FooterComponent}
 					/>
 						{/* {lessons.map(renderSyllableCard)} */}
 					</View>
-					<TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate("Post Lesson", { lessonId })}><Text style={styles.addButtonText}>Add lesson</Text></TouchableOpacity>
-				</Layout>
+					</Layout>
 			) : (
 				<Layout style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
 					<Text style={styles.heading}>{LessonTitle}</Text>
@@ -339,7 +358,7 @@ const LessonScreen = ({ route }) => {
 					<Button style={styles.modalButton} onPress={() => setEditModalVisible(false)}>Cancel</Button>
 				</View>
 			</Modal>
-		</ScrollView>
+		</>
 	);
 };
 
