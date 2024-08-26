@@ -14,7 +14,7 @@ const Header = ({isAdmin}) => {
                     <Image source={require('../assets/icons/growth-icon.png')} style={styles.growth} />
                 </TouchableOpacity> */}
                 <TouchableOpacity onPress={()=>setShowOptions((prev)=>!prev)}>
-                    <Image source={require('../assets/icons/profile-icon.png')} style={styles.profile} />
+                    <Image source={require('../assets/icons/setting-icon.png')} style={styles.profile} />
                 </TouchableOpacity>
             </View>
             {
@@ -29,16 +29,18 @@ const Header = ({isAdmin}) => {
 const styles=StyleSheet.create({
     container:{
         width:Dimensions.get("window").width,
-        padding:20,
+        padding:30,
+        marginTop:20,
         flex:1,
         flexDirection:'row',
         justifyContent:'space-between',
         alignItems:'end',
         position:'relative',
+
     },
     logo:{
-        width: 40,
-        height: 40,
+        width: 60,
+        height: 60,
     },
     profile:{
         width:30,

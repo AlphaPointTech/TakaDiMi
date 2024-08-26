@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, SafeAreaView, StatusBar, Alert, Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, SafeAreaView, StatusBar, Alert, Linking, BackHandler } from 'react-native';
 import { Button, Layout } from '@ui-kitten/components';
 import Sound from 'react-native-sound';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -40,6 +40,16 @@ const LessonWithoutMetronome = ({route,navigation}) => {
         }
         fetchLessonInfo();
         initAudioRecord();
+        const backHandler=()=>{
+          if(sound){
+            sound.stop();
+            sound.release();
+            if(!stopped)
+                stopRecording()
+        }
+        }
+        const backHandlerListener = BackHandler.addEventListener('hardwareBackPress', backHandler);
+        return () => backHandlerListener.remove();
       }, [])
 
       useEffect(()=>{
@@ -185,7 +195,7 @@ const LessonWithoutMetronome = ({route,navigation}) => {
         setRecordDefault();
         // setFeedbackModalVisible(true);
       };
-
+      console.log("STATUS",disabled,hasRecorded)
         return (
             sound==null?<LoadingScreen/>:
             <Layout style={styles.container}>
@@ -211,7 +221,7 @@ const LessonWithoutMetronome = ({route,navigation}) => {
                     <Button
                         style={styles.recordButton}
                         onPress={recording ? stopRecording : startRecording}
-                        disabled={(disabled || hasRecorded)}
+                        disabled={(disabled)}
                     >
                         {recording ? 'Stop' : hasRecorded ? 'Fetching results...' : 'TRY'}
                     </Button>

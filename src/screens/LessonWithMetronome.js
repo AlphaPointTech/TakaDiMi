@@ -63,14 +63,14 @@ const LessonWithMetronome = () => {
     }
   };
   const countNumberOfClaps=(str)=>{
-    const  word="clap"
+    const word="clap"
     const regex = new RegExp(`\\b${word}\\b`, 'gi');
     const matches = str.match(regex);
     return matches ? matches.length : 0;
   }
   const connectWebSocket = () => {
     // // console.log("mioefn");
-    socket.current = io("https://project-k1-wy7t2bw33a-el.a.run.app");
+    socket.current = io("http://192.168.137.1:8080");
 
     socket.current.on("connect", () => {
       // console.log("WebSocket connection established", labels, segmentPoints);
@@ -96,11 +96,15 @@ const LessonWithMetronome = () => {
       const updatedColors = [...customColorsRef.current];
       // Update the color at the specified index
       let newColor = '#E37365';
-          if (response.syllable === clapLesson[segmentIndex + (cycleCountRef.current - 1) * numberOfParts]) {
-            setCorrect((prev)=>(prev+1));
+          // if (response.syllable === clapLesson[segmentIndex + (cycleCountRef.current - 1) * numberOfParts]) {
+          if(response){
+          setCorrect((prev)=>(prev+1));
             newColor = '#A0D4C5';
+            updatedColors[segmentIndex] = '#A0D4C5';
           }
-      updatedColors[segmentIndex] = newColor;
+          else{
+            updatedColors[segmentIndex] = newColor;
+          }
       
       // Set the updated array as the new state
       customColorsRef.current = updatedColors;
@@ -151,11 +155,13 @@ const LessonWithMetronome = () => {
     }
   }
   const handleReset=()=>{
-    navigation.replace("FeedbackScreen With Metronome", {
+    AudioRecord.stop();
+      // setIsRecording(false);
+    navigation.replace("FeedbackScreen", {
       isCorrect: false,
       id:id,
-      index: index,
-      lessons: allLessons
+      type:"with",
+      save:route.params.save
     });
   }
   useEffect(()=>{
@@ -198,8 +204,9 @@ const LessonWithMetronome = () => {
     AudioRecord.on('data', data => {
       if(index==1)
         socket.current.emit("clap-chunk",data)
-      else
+      else{
         socket.current.emit("audio-chunk",data)
+      }
       // const chunk = Buffer.from(data, 'base64');
       // console.log('LENGTH OF CHUNK: ', chunk.length);
       // // Concatenate chunk to the current array of chunks

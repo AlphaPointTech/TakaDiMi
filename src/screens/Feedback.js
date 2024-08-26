@@ -102,7 +102,7 @@ const Feedback = ({route,navigation}) => {
     useEffect(() => {
         // Start the animation on component mount
         if(sound){
-            animation.current.play();
+            // animation.current.play();
             sound.play()
         }
     }, [sound]);
@@ -159,8 +159,8 @@ const Feedback = ({route,navigation}) => {
     }
 
     return (
-        <View style={styles.container}>
-            {
+        <View style={[styles.container, { backgroundColor: isCorrect?'green':'red'}]}>
+            {/* {
                 isCorrect && <LottieView
                 ref={animation}
                 source={require('../assets/correct-celeb.json')}
@@ -169,8 +169,8 @@ const Feedback = ({route,navigation}) => {
                 style={styles.animation}
                 resizeMode='cover'
                 />
-            }
-            {
+            } */}
+            {/* {
                 !isCorrect &&  <LottieView
                 ref={animation}
                 source={require('../assets/wrong-celeb.json')}
@@ -179,7 +179,7 @@ const Feedback = ({route,navigation}) => {
                 style={styles.animation}
                 resizeMode='cover'
                 />
-            }
+            } */}
 
             <View style={styles.buttonContainers}>
                 {
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
         flex:1,
         width:'100%',
         height:'100%',
-        position:'relative'
+        position:'relative',
     },
     animation: {
         width: width,

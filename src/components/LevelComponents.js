@@ -1,16 +1,16 @@
 import React,{useEffect, useRef, useState} from 'react';
-import { View, Text, StyleSheet, TouchableOpacity,UIManager, Animated, Image, ScrollView,Platform,LayoutAnimation } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity,UIManager, Animated, Image, ScrollView,Platform,LayoutAnimation, Dimensions } from 'react-native';
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 import LessonComponent from './LessonComponent';
 import { useAllLessons } from '../Context/AllLessonsContext';
-import { useFocusEffect } from '@react-navigation/native';
-
-
+import COLORS from '../constants/colors';
+const { width } = Dimensions.get('window');
 const LevelComponents = ({data,progress}) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownHeight = useRef(new Animated.Value(0)).current;
     const {allLessons}=useAllLessons()
-
+    const amplitude = 30; // The height of the wave
+    const frequency = 0.1; // The number of waves in the width
     useEffect(()=>{
         // getProgress()
     },[allLessons])
@@ -32,8 +32,39 @@ const LevelComponents = ({data,progress}) => {
       };    
 
     return (
-        <>
-            <View style={styles.container}>
+        <View style={styles.container}>
+            <View style={{paddingHorizontal:30,display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
+                <View>
+                    <Text style={[styles.levelHeading, { color: progress==100?COLORS.complete:COLORS.primary }]}>LEVEL {data.view_number}</Text>
+                    <Text style={styles.levelSubHeading}>Basic Syllables</Text>
+                </View>
+                <View>
+                    {
+                        progress>0 && <AnimatedCircularProgress
+                            size={50}
+                            width={4}
+                            fill={progress}
+                            tintColor={COLORS.complete}
+                            backgroundColor={COLORS.grey}
+                            rotation={0}
+                        >{
+                            (fill)=>(
+                                <Text style={styles.progressText} >{progress} %</Text>
+                            )
+                        }
+                        </AnimatedCircularProgress>
+                    } 
+                </View>
+            </View>
+            <View style={{marginVertical:30}}>
+                {
+                    data.lessons.map((item,index)=>{
+                        return (
+                                <LessonComponent data={item} key={index} index={index} pos={index} />
+                    )})
+                }
+            </View>
+            {/* <View style={styles.container}>
                 <View>
                     <Text style={styles.levelHeading}>Level {data.view_number}</Text>
                 </View>
@@ -68,25 +99,15 @@ const LevelComponents = ({data,progress}) => {
                         ))
                     }
                 </Animated.View>
-            )}
-        </>
+            )} */}
+        </View>
     );
 }
 
 const styles=StyleSheet.create({
     container:{
         display:'flex',
-        flexDirection:'row',
-        alignItems:'center',
-        justifyContent:'space-between',
-        marginBottom:30,
-        padding:20,
-        paddingHorizontal:40,
-        backgroundColor:'#e7c8a0',
-        marginHorizontal:20,
-        borderRadius:10,
-        opacity:0.9,
-        position:'relative'
+        marginTop:20,
     },
     text:{
         color:'black'
@@ -98,12 +119,17 @@ const styles=StyleSheet.create({
 
     levelHeading:{
         color:'black',
-        fontSize:20,
+        fontSize:30,
         fontWeight:'bold'
+    },
+    levelSubHeading:{
+        color:'black',
+        fontSize:18,
+        // fontWeight:'bold'
     },
     progressText:{
         color:'black',
-        fontSize:14
+        fontSize:16
     },
     drop:{
         position:'absolute',

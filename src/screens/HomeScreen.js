@@ -69,7 +69,7 @@ const HomeScreen = () => {
           })
           const data=await response.json();
           let purchased1 = await AsyncStorage.getItem('purchased') === 'true';
-          console.log(purchased1,data)
+          // console.log(purchased1,data)
           const updatedData = data.map((view,level) => ({
             ...view,
             lessons: view.lessons.map((lesson, index) => ({
