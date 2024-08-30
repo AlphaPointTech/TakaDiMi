@@ -11,8 +11,7 @@ const Feedback = ({route,navigation}) => {
     const animation = useRef(null);
     const [sound,setSound]=useState(null);
     const [temp,setTemp]=useState(null);
-    const {allLessons,updateLessons,singleArray,updateSingleArray} =useAllLessons()
-    
+    const {allLessons,updateLessons,singleArray,updateSingleArray,updateSuccess} =useAllLessons()
     useEffect(()=>{
         if(temp){
             const lessonStates=allLessons.map((view,level)=>({
@@ -24,19 +23,20 @@ const Feedback = ({route,navigation}) => {
                 
                     const currIdx = temp.findIndex((item) => item.id == lesson.id);
                     
-                    if (currIdx == 0 || currIdx == 1) return false;
-                
-                    return temp[currIdx - 1].success == 0 || temp[currIdx - 2].success == 0;
+                    if(index==0) return false;//if (currIdx == 0 || currIdx == 1) return false;
+                        
+                    return temp[level][index-1].success==0;//temp[currIdx - 1].success == 0 || temp[currIdx - 2].success == 0;
                     })(),
-                    success:(()=>{
-                        if(lesson.success==1)
-                            return 1;
-                        else{
-                            const currIdx = temp.findIndex((item) => item.id == lesson.id);
-                            return singleArray[currIdx].success
-                        }
+                    success:temp[level][index].success
+                    // success:(()=>{
+                    //     if(lesson.success==1)
+                    //         return 1;
+                    //     else{
+                    //         const currIdx = temp.findIndex((item) => item.id == lesson.id);
+                    //         return singleArray[currIdx].success
+                    //     }
                     
-                    })(),
+                    // })(),
                 }))
                 }))
             
@@ -49,7 +49,7 @@ const Feedback = ({route,navigation}) => {
           for (let j = 0; j < view.lessons.length; j++) {
             const lesson = view.lessons[j];
             if (lesson.id === lessonId) {
-              return view.view_id;
+                return view.view_id;
             }
           }
         }
@@ -57,9 +57,8 @@ const Feedback = ({route,navigation}) => {
       }
 
     const handleCorrect=async()=>{
-        console.log("RUNNIGN")
         const lessonsId=findViewIdByLessonId(id);
-       
+    //    updateSuccess(id)
         const phoneNumber = await AsyncStorage.getItem('logined');
         const response = await fetch(`${API_BASE_URL}/update_user_track`,{
                 method: 'POST',
@@ -72,14 +71,20 @@ const Feedback = ({route,navigation}) => {
                 lessonId:lessonsId
                 }),
             })
-        console.log(response,"RES")
+            console.log(response,"RES")
             const idx=singleArray.findIndex((item)=>item.id==id);
             console.log("COMPLETED LESSONS",singleArray[idx])
+            const updatedState=allLessons.map((view,level)=>(
+                view.lessons.map((lesson)=>(
+                    lesson.id==id?{...lesson,success:1}:lesson
+                ))
+            ))
+            
             const tempArray=singleArray.map((item)=>(
                 item.id==id?{ ...item,success:1}:item
             ));
             updateSingleArray(tempArray)
-            setTemp(tempArray)
+            setTemp(updatedState)
     }
     useEffect(()=>{ 
         if(isCorrect && route.params.save){
@@ -119,47 +124,102 @@ const Feedback = ({route,navigation}) => {
     );
 
     const handleNextLesson=()=>{
-        const idx=singleArray.findIndex((item)=>item.id==id);
-        if(idx+1<singleArray.length){
-            const courseWithLesson = allLessons.find(course =>
-                course.lessons.some(lesson => lesson.id === singleArray[idx+1].id)
-            );
-            const lesson = courseWithLesson?.lessons.find(lesson => lesson.id === singleArray[idx+1].id);
-            if(lesson.locked){
-                navigation.goBack();
-            }
-            else{
-                if(singleArray[idx+1].type=="with"){
-                    navigation.replace("Lesson with Metronome",{id:lesson.id,play:true,index:lesson.index,save:route.params.save})
+        
+        allLessons.map((view)=>{
+            view.lessons.map((lesson,idx)=>{
+                if(lesson.id==id){
+                    if(idx+1<view.lessons.length){
+                        const les=view.lessons[idx+1];
+                        if(les.locked){
+                            navigation.goBack();
+                        }
+                        else{
+                            if(les.type=="with"){
+                                navigation.replace("Lesson with Metronome",{id:les.id,play:true,index:les.index,save:route.params.save})
+                            }
+                            else{
+                                navigation.replace("Learn Screen",{id:les.id,play:true,save:route.params.save})
+                            }
+                        }
+                    }
+                    else{
+                        navigation.goBack();
+                    }
+                    
                 }
-                else{
-                    navigation.replace("Learn Screen",{id:singleArray[idx+1].id,play:true,save:route.params.save})
-                }
-            }
-        }
+            })
+        })
+
+        // const idx=singleArray.findIndex((item)=>item.id==id);
+        // if(idx+1<singleArray.length){
+        //     const courseWithLesson = allLessons.find(course =>
+        //         course.lessons.some(lesson => lesson.id === singleArray[idx+1].id)
+        //     );
+        //     const lesson = courseWithLesson?.lessons.find(lesson => lesson.id === singleArray[idx+1].id);
+        //     if(lesson.locked){
+        //         navigation.goBack();
+        //     }
+        //     else{
+        //         if(singleArray[idx+1].type=="with"){
+        //             navigation.replace("Lesson with Metronome",{id:lesson.id,play:true,index:lesson.index,save:route.params.save})
+        //         }
+        //         else{
+        //             navigation.replace("Learn Screen",{id:singleArray[idx+1].id,play:true,save:route.params.save})
+        //         }
+        //     }
+        // }
     }
     const handleTryAgain=()=>{
-        const idx=singleArray.findIndex((item)=>item.id==id);
-        if(singleArray[idx].type=="with"){
-            navigation.replace("Lesson with Metronome",{id:singleArray[idx].id,play:false,index:singleArray[idx].index,save:route.params.save})
-        }
-        else{
-            navigation.replace("Learn Screen",{id:singleArray[idx].id,play:false,save:route.params.save})
-        }
+        
+        allLessons.map((view)=>{
+            view.lessons.map((lesson,idx)=>{
+                if(lesson.id==id){
+                    if(lesson.type=="with"){
+                        navigation.replace("Lesson with Metronome",{id:lesson.id,play:false,index:lesson.index,save:route.params.save})
+                    }
+                    else{
+                        navigation.replace("Learn Screen",{id:lesson.id,play:false,save:route.params.save})
+                    }
+                }
+            })
+        })
+        // const idx=singleArray.findIndex((item)=>item.id==id);
+        // if(singleArray[idx].type=="with"){
+        //     navigation.replace("Lesson with Metronome",{id:singleArray[idx].id,play:false,index:singleArray[idx].index,save:route.params.save})
+        // }
+        // else{
+        //     navigation.replace("Learn Screen",{id:singleArray[idx].id,play:false,save:route.params.save})
+        // }
     }
     
     const handleReplay=()=>{
-        const idx=singleArray.findIndex((item)=>item.id==id);
-        if(singleArray[idx].type=="with"){
-            navigation.replace("Lesson with Metronome",{id:singleArray[idx].id,play:true,index:singleArray[idx].index,save:route.params.save})
-        }
-        else{
-            navigation.replace("Learn Screen",{id:singleArray[idx].id,play:true,save:route.params.save})
-        }
+        
+        allLessons.map((view)=>{
+            view.lessons.map((lesson,idx)=>{
+                if(lesson.id==id){
+                    if(lesson.type=="with"){
+                        navigation.replace("Lesson with Metronome",{id:lesson.id,play:true,index:lesson.index,save:route.params.save})
+                    }
+                    else{
+                        navigation.replace("Learn Screen",{id:lesson.id,play:true,save:route.params.save})
+                    }
+                }
+            })
+        })
+        // const idx=singleArray.findIndex((item)=>item.id==id);
+        // if(singleArray[idx].type=="with"){
+        //     navigation.replace("Lesson with Metronome",{id:singleArray[idx].id,play:true,index:singleArray[idx].index,save:route.params.save})
+        // }
+        // else{
+        //     navigation.replace("Learn Screen",{id:singleArray[idx].id,play:true,save:route.params.save})
+        // }
     }
 
     return (
-        <View style={[styles.container, { backgroundColor: isCorrect?'green':'red'}]}>
+        <View style={[styles.container,{backgroundColor:isCorrect?'#68BB6C':'#ef5350',flex:1,alignItems:'center',justifyContent:'center'}]}>
+            <View>
+                <Text style={{fontSize:50,color:'white'}}>{isCorrect?"GREAT JOB":"UH OH!"}</Text>
+            </View>
             {/* {
                 isCorrect && <LottieView
                 ref={animation}
@@ -169,8 +229,8 @@ const Feedback = ({route,navigation}) => {
                 style={styles.animation}
                 resizeMode='cover'
                 />
-            } */}
-            {/* {
+            }
+            {
                 !isCorrect &&  <LottieView
                 ref={animation}
                 source={require('../assets/wrong-celeb.json')}
@@ -233,7 +293,7 @@ const styles = StyleSheet.create({
         padding:20
       },
       button:{
-        backgroundColor:'#9f7e69',
+        backgroundColor:'#0288d1',
         flex:1,
         height:50,
         alignItems:'center',

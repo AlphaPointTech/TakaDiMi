@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert, SectionList } from 'react-native';
 import Header from '../components/Header'
 import AsyncStorage from '@react-native-async-storage/async-storage';;
 import { API_BASE_URL } from '../config';
@@ -7,6 +7,7 @@ import LevelComponents from '../components/LevelComponents';
 import LoadingScreen from './LoadingScreen';
 import { useAllLessons } from '../Context/AllLessonsContext';
 import { getLessonType } from '../utils/fetchLesson';
+import LessonComponent from '../components/LessonComponent';
 
 const HomeScreen = () => {
 
@@ -23,27 +24,36 @@ const HomeScreen = () => {
     }, [isAdmin]);  // Fetch the views data when the user status changes
 
     useEffect(()=>{
-      // console.log(singleArray)
       if(data && singleArray){
         const lessonStates=data.map((view,level)=>({
           ...view,
           lessons:view.lessons.map((lesson,index)=>({
             ...lesson,
-            locked:(() => {
+              locked: (() => {
               if (lesson.locked != null && lesson.locked == false) return false;
-        
-              const currIdx = singleArray.findIndex((item) => item.id == lesson.id);
+          
+              // const currIdx = temp.findIndex((item) => item.id == lesson.id);
               
-              if (currIdx == 0 || currIdx == 1) return false;
+              if(index==0) return false;//if (currIdx == 0 || currIdx == 1) return false;
+              return view.lessons[index-1].success==0;//temp[currIdx - 1].success == 0 || temp[currIdx - 2].success == 0;
+              })(),
+              success:lesson.success
+            // ...lesson,
+            // locked:(() => {
+            //   if (lesson.locked != null && lesson.locked == false) return false;
         
-              return singleArray[currIdx - 1].success == 0 || singleArray[currIdx - 2].success == 0;
-            })()
+            //   const currIdx = singleArray.findIndex((item) => item.id == lesson.id);
+              
+            //   if (currIdx == 0 || currIdx == 1) return false;
+        
+            //   return singleArray[currIdx - 1].success == 0 || singleArray[currIdx - 2].success == 0;
+            // })()
           }))
         }))
         updateLessons(lessonStates)
       }
     },[data,singleArray])
-
+    
     useEffect(()=>{
       if(allLessons){
         setViewsData(allLessons)
@@ -70,6 +80,7 @@ const HomeScreen = () => {
           const data=await response.json();
           let purchased1 = await AsyncStorage.getItem('purchased') === 'true';
           // console.log(purchased1,data)
+          
           const updatedData = data.map((view,level) => ({
             ...view,
             lessons: view.lessons.map((lesson, index) => ({
@@ -79,6 +90,7 @@ const HomeScreen = () => {
               index:level
             }))
           }));
+          // console.log(updatedData)
           const singleArray=updatedData.map(item => item.lessons).flat();
           setProgressArray(new Array(data.length).fill(0));
           updateSingleArray(singleArray)
@@ -129,6 +141,12 @@ const HomeScreen = () => {
         setProgressArray(temp)
       }
     },[allLessons])
+
+    const sections = viewsData?.map((level, index) => ({
+      title: `LEVEL ${level.view_number}`,
+      data: level.lessons,
+      key: index,
+    }));
     return (
         
         loading?<LoadingScreen/>:
@@ -136,13 +154,24 @@ const HomeScreen = () => {
                 <View style={styles.header}>
                     <Header isAdmin={isAdmin}/>
                 </View>
-                <ScrollView>
-                    {
+                {/* <ScrollView> */}
+                  <SectionList
+                    sections={sections}
+                    keyExtractor={(item, index) => item + index}
+                    renderItem={({ item, index }) => (
+                      <LessonComponent data={item} key={index} index={index} pos={index} loading={loading} setLoading={setLoading} />
+                    )}
+                    renderSectionHeader={({ section,key }) => (
+                      <LevelComponents data={section} key={section.key} index={section.key} progress={progressArray[section.key]}/>
+                    )}
+                    stickySectionHeadersEnabled={true}
+                  />
+                    {/* {
                         viewsData && viewsData.map((data,index)=>(
                             <LevelComponents data={data} key={index} index={index} progress={progressArray[index]}/>
                         ))
-                    }
-                </ScrollView>
+                    } */}
+                {/* </ScrollView> */}
             
             </View>
         

@@ -5,24 +5,42 @@ import { getLessonType } from '../utils/fetchLesson';
 import { checkPermissions } from '../utils/recordingPermission';
 import icons from '../constants/icons';
 
-const LessonComponent = ({data,pos}) => {
+const LessonComponent = ({data,pos,loading,setLoading}) => {
     const navigation=useNavigation()
     const [recPermission,setRecPermission]=useState(false);
-    useEffect(()=>{
-        if(recPermission){
+    // const [loading,setLoading]=useState(false);
+    // useEffect(()=>{
+    //     console.log("RECORDING STATUS",recPermission)
+    //     if(recPermission){
+    //         try {
+    //             getLessonType(data.id).then((type)=>{
+    //                 console.log(type);
+    //                 type=="without"?navigation.navigate("Learn Screen",{id:data.id,play:true,save:true}):navigation.navigate("Lesson with Metronome",{id:data.id,play:true,index:data.index,save:true})
+    //             })
+    //         } catch (error) {
+    //             console.log("ERROR IN OPENING LESSON")
+    //         }
+    //     }
+    // },[recPermission])
+    
+    const openLesson=()=>{
+        checkPermissions().then((status)=>{
+            // setRecPermission(status)
+            console.log("deasd",status)
             try {
                 getLessonType(data.id).then((type)=>{
                     console.log(type);
+                    setLoading(()=>false)
                     type=="without"?navigation.navigate("Learn Screen",{id:data.id,play:true,save:true}):navigation.navigate("Lesson with Metronome",{id:data.id,play:true,index:data.index,save:true})
                 })
             } catch (error) {
                 console.log("ERROR IN OPENING LESSON")
+                setLoading(()=>false)
             }
-        }
-    },[recPermission])
-    
-    const openLesson=()=>{
-        checkPermissions().then((status)=>{setRecPermission(status)});
+        })
+        .catch(()=>{
+            setLoading(()=>false);
+        });
     }
 
     const showAlert=()=>{
@@ -57,18 +75,18 @@ const LessonComponent = ({data,pos}) => {
             </Modal>
             <View style={[styles.cylinder,{zIndex:8,position:'relative'}]}>
                 <TouchableOpacity style={{flex:1,alignItems:'center'}}  onPress={()=>{
-                                data.locked?showAlert():openLesson()
+                                data.locked?showAlert():openLesson();
                             }}>
                     <View style={[styles.mainCircle,{backgroundColor:(data.success==1)?'#8ad0c7':(data.success==0 && data.locked==false)?'#f8dfaa':'#d9dcdc'}]}>
                         <View style={{transform: [{ scaleX: 0.8}]}}>
                             {
-                                !data.locked && data.type=="with" && <Image style={{width:40,height:40,objectFit:"contain"}}  source={icons[Math.floor(Math.random() * icons.length)].dark}/>
+                                !data.locked && data.type=="with" && <Image style={{width:40,height:40,objectFit:"contain"}}  source={icons[Math.floor(Math.random() * (icons.length-1))].dark}/>
                             }
                             {
                                 !data.locked && data.type!="with" && <Text style={{color:'black',fontSize:20}}>{data.Title}</Text>
                             }
                             {
-                                data.locked && data.type=="with" && <Image style={{width:40,height:40,objectFit:"contain"}} source={icons[Math.floor(Math.random() * icons.length)].light}/>
+                                data.locked && data.type=="with" && <Image style={{width:40,height:40,objectFit:"contain"}} source={icons[Math.floor(Math.random() * (icons.length-1))].light}/>
                             }
                             {
                                 data.locked && data.type!="with" &&  <Text style={{color:'black',fontSize:20,opacity:0.2}}>{data.Title}</Text>

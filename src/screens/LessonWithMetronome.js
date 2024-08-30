@@ -70,7 +70,7 @@ const LessonWithMetronome = () => {
   }
   const connectWebSocket = () => {
     // // console.log("mioefn");
-    socket.current = io("http://192.168.137.1:8080");
+    socket.current = io(API_BASE_URL);
 
     socket.current.on("connect", () => {
       // console.log("WebSocket connection established", labels, segmentPoints);
@@ -93,6 +93,7 @@ const LessonWithMetronome = () => {
     
     socket.current.on("segment-response", ({ segmentIndex, response }) => {
       setResponseCame(prev=>prev+1);
+      console.log(response)
       const updatedColors = [...customColorsRef.current];
       // Update the color at the specified index
       let newColor = '#E37365';
@@ -101,13 +102,13 @@ const LessonWithMetronome = () => {
           setCorrect((prev)=>(prev+1));
             newColor = '#A0D4C5';
             updatedColors[segmentIndex] = '#A0D4C5';
+            customColorsRef.current = updatedColors;
           }
           else{
             updatedColors[segmentIndex] = newColor;
+            customColorsRef.current = updatedColors;
           }
       
-      // Set the updated array as the new state
-      customColorsRef.current = updatedColors;
       // console.log(segmentIndex,response,labels.length-1)
       if(segmentIndex==labels.length-1){
         console.log("RESPONSE LAST")
@@ -131,7 +132,6 @@ const LessonWithMetronome = () => {
             newColor = '#A0D4C5';
             setCorrect((prev)=>(prev+1))
           }
-      console.log("GOING")
       updatedColors[segmentIndex] = newColor;
       
       // Set the updated array as the new state

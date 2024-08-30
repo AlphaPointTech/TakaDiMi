@@ -1,5 +1,5 @@
 import React,{useEffect, useRef, useState} from 'react';
-import { View, Text, StyleSheet, TouchableOpacity,UIManager, Animated, Image, ScrollView,Platform,LayoutAnimation, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity,UIManager, Animated, Image, ScrollView,Platform,LayoutAnimation, Dimensions, SectionList } from 'react-native';
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 import LessonComponent from './LessonComponent';
 import { useAllLessons } from '../Context/AllLessonsContext';
@@ -30,12 +30,11 @@ const LevelComponents = ({data,progress}) => {
           }).start();
         }
       };    
-
     return (
         <View style={styles.container}>
             <View style={{paddingHorizontal:30,display:'flex',flexDirection:'row',justifyContent:'space-between'}}>
                 <View>
-                    <Text style={[styles.levelHeading, { color: progress==100?COLORS.complete:COLORS.primary }]}>LEVEL {data.view_number}</Text>
+                    <Text style={[styles.levelHeading, { color: progress==100?COLORS.complete:COLORS.primary }]}>{data.title}</Text>
                     <Text style={styles.levelSubHeading}>Basic Syllables</Text>
                 </View>
                 <View>
@@ -56,50 +55,15 @@ const LevelComponents = ({data,progress}) => {
                     } 
                 </View>
             </View>
-            <View style={{marginVertical:30}}>
+            {/* <View style={{marginVertical:30}}>
                 {
                     data.lessons.map((item,index)=>{
                         return (
                                 <LessonComponent data={item} key={index} index={index} pos={index} />
                     )})
                 }
-            </View>
-            {/* <View style={styles.container}>
-                <View>
-                    <Text style={styles.levelHeading}>Level {data.view_number}</Text>
-                </View>
-
-                <AnimatedCircularProgress
-                    size={50}
-                    width={6}
-                    fill={progress}
-                    tintColor='black'
-                    backgroundColor="#fefae0" 
-                >{
-                    (fill)=>(
-                        <Text style={styles.progressText} >{progress} %</Text>
-                    )
-                }
-                </AnimatedCircularProgress>
-                <TouchableOpacity style={styles.drop} onPress={toggleDropdown}>
-                    {
-                        !isOpen &&<Image source={require("../assets/icons/drop-down-icon.png")} style={styles.image}/>
-                    }
-                    {
-                        isOpen &&<Image source={require("../assets/icons/drop-up-icon.png")} style={styles.image}/>
-                    }
-                        
-                </TouchableOpacity>
-            </View>
-            {isOpen && (
-                <Animated.View style={[styles.dropdown]}>
-                    {
-                        data.lessons.map((item,index)=>(
-                            <LessonComponent data={item} key={index} index={index} />
-                        ))
-                    }
-                </Animated.View>
-            )} */}
+            </View> */}
+            
         </View>
     );
 }
@@ -107,7 +71,9 @@ const LevelComponents = ({data,progress}) => {
 const styles=StyleSheet.create({
     container:{
         display:'flex',
-        marginTop:20,
+        paddingVertical:20,
+        backgroundColor:'white',
+        marginBottom:30,
     },
     text:{
         color:'black'
